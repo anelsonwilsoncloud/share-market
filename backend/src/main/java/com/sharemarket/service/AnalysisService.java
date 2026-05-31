@@ -25,8 +25,8 @@ public class AnalysisService {
     @RestClient
     AgentServiceClient agentServiceClient;
 
-    @ConfigProperty(name = "quarkus.http.port", defaultValue = "8080")
-    String serverPort;
+    @ConfigProperty(name = "backend.callback.base-url", defaultValue = "http://backend:8080")
+    String backendCallbackBaseUrl;
 
     // ── Create a new analysis session ──────────────────────────────────────────
 
@@ -49,19 +49,24 @@ public class AnalysisService {
         return session;
     }
 
-    // ── Dispatch to agent-service (runs on virtual thread, non-blocking) ───────
+    // ── Dispatch to agent-service (consumed from Vert.x event bus on a virtual thread) ───
 
+    @ConsumeEvent("dispatch-analysis")
     @RunOnVirtualThread
-    public void dispatchToAgentService(UUID sessionId, List<String> tickers, String action) {
+    public void dispatchToAgentService(DispatchRequestEvent event) {
+        UUID sessionId = event.sessionId;
+        List<String> tickers = event.tickers;
+        String action = event.action;
+
         updateStatus(sessionId, SessionStatus.PROCESSING);
 
-        String callbackUrl = "http://host.docker.internal:" + serverPort
+        String callbackUrl = backendCallbackBaseUrl
                 + "/internal/sessions/" + sessionId + "/result";
 
         AgentAnalysisRequestDto agentRequest = new AgentAnalysisRequestDto();
-        agentRequest.sessionId = sessionId;
-        agentRequest.tickers   = tickers;
-        agentRequest.action    = action;
+        agentRequest.sessionId   = sessionId;
+        agentRequest.tickers     = tickers;
+        agentRequest.action      = action;
         agentRequest.callbackUrl = callbackUrl;
 
         try {

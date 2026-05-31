@@ -1,4 +1,28 @@
 import logging
+import ssl
+import os
+
+# ── SSL fix: disable verification for corporate/proxy environments ────────────
+# Must be done BEFORE any library that uses httpx/openai is imported.
+ssl._create_default_https_context = ssl._create_unverified_context
+os.environ["CURL_CA_BUNDLE"] = ""
+os.environ["REQUESTS_CA_BUNDLE"] = ""
+os.environ["SSL_CERT_FILE"] = ""
+os.environ["PYTHONHTTPSVERIFY"] = "0"
+
+import httpx
+
+# litellm._get_openai_client() always calls:
+#   OpenAI(http_client=litellm.client_session, ...)
+#   AsyncOpenAI(http_client=litellm.aclient_session, ...)
+# Setting these to pre-built no-verify httpx clients means every OpenAI call
+# that litellm makes will skip SSL certificate verification — the correct,
+# targeted fix for a corporate SSL-inspection proxy.
+import litellm
+
+litellm.ssl_verify = False
+litellm.client_session = httpx.Client(verify=False, follow_redirects=True)
+litellm.aclient_session = httpx.AsyncClient(verify=False, follow_redirects=True)
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

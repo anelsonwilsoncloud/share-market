@@ -62,7 +62,7 @@ async def _post_callback(callback_url: str, payload: AnalysisCallbackPayload):
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 callback_url,
-                json=payload.model_dump(mode="json"),
+                json=payload.model_dump(mode="json", by_alias=True),
             )
             response.raise_for_status()
             logger.info("Callback posted successfully to %s", callback_url)

@@ -38,6 +38,12 @@
   </dependencyManagement>
 
   <dependencies>
+    <!-- ── Vert.x Event Bus ─────────────────────────────────── -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-vertx</artifactId>
+    </dependency>
+
     <!-- ── REST / JSON ──────────────────────────────────────── -->
     <dependency>
       <groupId>io.quarkus</groupId>

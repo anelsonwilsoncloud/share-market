@@ -1,0 +1,107 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+
+  <!-- ── Header ──────────────────────────────────────────────── -->
+  <header class="bg-white border-b border-gray-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
+          <!-- BarChart2 icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               class="w-5 h-5 text-white">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6"  y1="20" x2="6"  y2="14"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-black text-gray-900 leading-none">Share Market AI</h1>
+          <p class="text-xs text-gray-400 mt-0.5">Powered by CrewAI + GPT-4o</p>
+        </div>
+      </div>
+
+      @if (showResults) {
+        <button (click)="handleReset()"
+                class="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors font-medium">
+          <!-- RefreshCw icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               class="w-4 h-4">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          New Analysis
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- ── Main ─────────────────────────────────────────────────── -->
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <div [class]="showResults ? 'grid grid-cols-1 lg:grid-cols-5 gap-8' : 'max-w-xl mx-auto'">
+
+      <!-- Full-width form panel (no results yet) -->
+      @if (!showResults) {
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          <div class="mb-6">
+            <h2 class="text-2xl font-black text-gray-900">Analyse Stocks</h2>
+            <p class="text-gray-500 text-sm mt-1">
+              Enter one or more ticker symbols. Our AI agents will browse the internet
+              and give you a detailed BUY / SELL / HOLD recommendation.
+            </p>
+          </div>
+          @if (submitError) {
+            <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+              {{ submitError }}
+            </div>
+          }
+          <app-ticker-form [isLoading]="isSubmitting" (submitted)="handleSubmit($event)" />
+        </div>
+      }
+
+      <!-- Left sidebar compact form (results showing) -->
+      @if (showResults) {
+        <div class="lg:col-span-2">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-6">
+            <h3 class="font-bold text-gray-800 mb-4">New Analysis</h3>
+            <app-ticker-form [isLoading]="isSubmitting" (submitted)="handleSubmit($event)" />
+          </div>
+        </div>
+
+        <!-- Right results panel -->
+        <div class="lg:col-span-3">
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            @if (pollError) {
+              <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                Polling error: {{ pollError }}
+              </div>
+            }
+            @if (sessionData) {
+              <app-results-dashboard [session]="sessionData" />
+            } @else {
+              <div class="flex items-center gap-3 text-gray-400 py-8 justify-center">
+                <span class="animate-spin w-5 h-5 border-2 border-gray-300 border-t-blue-500 rounded-full inline-block"></span>
+                <span class="text-sm">Connecting to agent service…</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Landing info cards ──────────────────────────────── -->
+    @if (!showResults) {
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
+        @for (card of infoCards; track card.title) {
+          <div class="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+            <div class="text-3xl mb-3">{{ card.icon }}</div>
+            <h3 class="font-bold text-gray-800 text-sm">{{ card.title }}</h3>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">{{ card.desc }}</p>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>
+

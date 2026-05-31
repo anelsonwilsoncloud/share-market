@@ -10,8 +10,8 @@ import java.util.List;
  */
 public class AnalysisRequestDto {
 
-    @NotEmpty(message = "At least 5 ticker symbols must be provided")
-    @Size(min = 5, message = "At least 5 ticker symbols must be provided")
+    @NotEmpty(message = "At least 1 ticker symbol must be provided")
+    @Size(min = 1, message = "At least 1 ticker symbol must be provided")
     public List<String> tickers;
 
     @NotNull(message = "Action must be either BUY or SELL")

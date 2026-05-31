@@ -1,0 +1,113 @@
+<div class="rounded-2xl border-2 p-5 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow"
+     [class]="cardBorderClass">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between">
+    <div>
+      <span class="text-2xl font-black text-gray-900 font-mono tracking-wide">{{ rec.symbol }}</span>
+      <div class="flex items-center gap-2 mt-1">
+
+        <!-- Recommendation badge -->
+        <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-sm font-bold"
+              [class]="badgeClass">
+          @if (isBuy) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="w-3.5 h-3.5">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+          }
+          @if (isSell) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="w-3.5 h-3.5">
+              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+              <polyline points="17 18 23 18 23 12"/>
+            </svg>
+          }
+          @if (isHold) {
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 class="w-3.5 h-3.5">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          }
+          {{ rec.recommendation }}
+        </span>
+
+        <!-- Risk badge -->
+        @if (rec.riskLevel) {
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold"
+                [class]="riskClass">
+            @if (rec.riskLevel === 'LOW') {
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   class="w-4 h-4">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            }
+            @if (rec.riskLevel === 'MEDIUM') {
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   class="w-4 h-4">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            }
+            @if (rec.riskLevel === 'HIGH') {
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   class="w-4 h-4">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            }
+            {{ rec.riskLevel }} RISK
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- Confidence score -->
+    <div class="text-right">
+      <div class="text-3xl font-black" [class]="confidenceClass">{{ rec.confidenceScore }}%</div>
+      <div class="text-xs text-gray-400 font-medium">confidence</div>
+    </div>
+  </div>
+
+  <!-- Prices -->
+  @if (rec.currentPrice || rec.targetPrice) {
+    <div class="flex gap-4 text-sm">
+      @if (rec.currentPrice) {
+        <div>
+          <span class="text-gray-400 text-xs font-medium block">CURRENT</span>
+          <span class="font-bold text-gray-900">{{ formatPrice(rec.currentPrice) }}</span>
+        </div>
+      }
+      @if (rec.targetPrice) {
+        <div>
+          <span class="text-gray-400 text-xs font-medium block">TARGET (12m)</span>
+          <span class="font-bold" [class]="targetPriceClass">{{ formatPrice(rec.targetPrice) }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Confidence bar -->
+  <div>
+    <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div class="h-full rounded-full transition-all duration-500"
+           [class]="barClass"
+           [style.width.%]="rec.confidenceScore">
+      </div>
+    </div>
+  </div>
+
+  <!-- Rationale -->
+  <p class="text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+    {{ rec.rationale }}
+  </p>
+
+</div>
+

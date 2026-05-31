@@ -2,10 +2,12 @@ package com.sharemarket.controller;
 
 import com.sharemarket.dto.AgentReportResponseDto;
 import com.sharemarket.dto.AnalysisRequestDto;
+import com.sharemarket.dto.DispatchRequestEvent;
 import com.sharemarket.dto.SessionStatusDto;
 import com.sharemarket.model.AgentReport;
 import com.sharemarket.model.AnalysisSession;
 import com.sharemarket.service.AnalysisService;
+import io.vertx.mutiny.core.eventbus.EventBus;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -27,6 +29,9 @@ public class AnalysisController {
     @Inject
     AnalysisService analysisService;
 
+    @Inject
+    EventBus eventBus;
+
     /**
      * POST /api/v1/analysis
      * Submit tickers + BUY/SELL action. Returns session_id immediately.
@@ -44,11 +49,12 @@ public class AnalysisController {
                     .build();
         }
 
-        // Create session synchronously, dispatch async
+        // Create session synchronously, then fire-and-forget via event bus
         AnalysisSession session = analysisService.createSession(request);
 
-        // Fire-and-forget dispatch to agent-service (runs on virtual thread)
-        analysisService.dispatchToAgentService(session.id, request.tickers, request.action);
+        // Publish to Vert.x event bus — consumed by AnalysisService on a virtual thread
+        eventBus.send("dispatch-analysis",
+                new DispatchRequestEvent(session.id, request.tickers, request.action));
 
         return Response.accepted(Map.of(
                 "sessionId", session.id,

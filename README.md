@@ -1,6 +1,31 @@
 # 📈 Share Market AI Analysis Platform
 
-An intelligent share market analysis platform powered by **CrewAI multi-agent AI**, **Quarkus** (Java backend), **Python FastAPI** (agent microservice), and **React** (frontend). The AI agents browse the internet in real-time and provide deep BUY/SELL analysis for any stock.
+An intelligent share market analysis platform powered by **CrewAI multi-agent AI**, **Quarkus** (Java backend), **Python FastAPI** (agent microservice), and **Angular** (frontend). The AI agents browse the internet in real-time and provide deep BUY/SELL analysis for any stock.
+
+---
+
+## ⚡ Quick Start
+
+```bash
+cd share-market
+docker compose up -d
+| **Front-end Build** |
+docker compose up --build -d frontend
+| **Back-end Build** |
+docker compose up --build -d backend
+| **Agent-service Build** |
+docker compose up --build -d agent-service
+| **Misc** |
+cd C:\my-project\share-market; docker compose build agent-service frontend; docker compose up -d agent-service frontend; Start-Sleep -Seconds 5; docker logs share-market-agent --tail 4; docker logs share-market-frontend --tail 3
+```
+
+| Service | URL |
+|---|---|
+| **Frontend** | http://localhost:5173 |
+| **Backend API** | http://localhost:8081 |
+| **Agent Service docs** | http://localhost:8001/docs |
+
+> **First time?** See the full [Getting Started](#-getting-started) section below to set up your `.env` file with API keys before running.
 
 ---
 
@@ -9,7 +34,7 @@ An intelligent share market analysis platform powered by **CrewAI multi-agent AI
 ```mermaid
 graph TB
     subgraph "🖥️ Frontend Layer"
-        UI["React + TypeScript (Vite)\n──────────────────\n• Ticker input (5+ stocks)\n• BUY / SELL toggle\n• Live polling dashboard\n• Per-agent report cards"]
+        UI["Angular + TypeScript\n──────────────────\n• Ticker input (5+ stocks)\n• BUY / SELL toggle\n• Live polling dashboard\n• Per-agent report cards"]
     end
 
     subgraph "☕ Backend Layer (Quarkus)"
@@ -106,7 +131,7 @@ User fills form (5+ tickers + BUY/SELL)
 
 | Layer | Technology | Why? |
 |---|---|---|
-| **Frontend** | React 18 + TypeScript + Vite | Fast dev server, type safety, modern React |
+| **Frontend** | Angular 17 + TypeScript | Component-based architecture, RxJS polling, standalone components |
 | **Backend** | Java 21 + Quarkus 3.x | Supersonic JVM startup, Panache ORM, native compilation ready |
 | **Agent Service** | Python 3.11 + CrewAI + FastAPI | Best-in-class multi-agent framework, built-in tool ecosystem |
 | **LLM** | OpenAI GPT-4o | Most capable model for financial reasoning |
@@ -126,20 +151,23 @@ share-market/
 ├── docker-compose.yml
 ├── .gitignore
 │
-├── frontend/                        # React + TypeScript
+├── frontend/                        # Angular + TypeScript
 │   ├── src/
-│   │   ├── api/marketApi.ts         # Axios API calls
-│   │   ├── components/
-│   │   │   ├── TickerForm.tsx       # Share input + BUY/SELL toggle
-│   │   │   ├── ResultsDashboard.tsx # Analysis results layout
-│   │   │   ├── RecommendationCard.tsx # Per-ticker recommendation
-│   │   │   └── AgentReportCard.tsx  # Per-agent output
-│   │   ├── hooks/usePolling.ts      # Polling hook
-│   │   ├── types/index.ts           # TypeScript types
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── package.json
-│   └── vite.config.ts
+│   │   ├── app/
+│   │   │   ├── components/
+│   │   │   │   ├── ticker-form/         # Share input + BUY/SELL toggle
+│   │   │   │   ├── results-dashboard/   # Analysis results layout
+│   │   │   │   ├── recommendation-card/ # Per-ticker recommendation
+│   │   │   │   └── agent-report-card/   # Per-agent output
+│   │   │   ├── services/
+│   │   │   │   ├── market-api.service.ts # HTTP API calls
+│   │   │   │   └── polling.service.ts    # RxJS polling
+│   │   │   ├── models/index.ts           # TypeScript interfaces
+│   │   │   ├── app.component.ts
+│   │   │   └── app.config.ts
+│   │   └── main.ts
+│   ├── angular.json
+│   └── package.json
 │
 ├── agent-service/                   # Python + CrewAI
 │   ├── app/
@@ -233,13 +261,9 @@ share-market/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Java 21+
-- Maven 3.9+
-- Python 3.11+
-- Node.js 20+
-- Docker + Docker Compose
-- OpenAI API Key
-- Serper API Key
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**
+- OpenAI API Key → https://platform.openai.com/api-keys
+- Serper API Key → https://serper.dev (free tier available)
 
 ### 1. Clone the Repository
 ```bash
@@ -247,40 +271,76 @@ git clone https://github.com/<your-username>/share-market.git
 cd share-market
 ```
 
-### 2. Start PostgreSQL
-```bash
-docker-compose up -d postgres
+### 2. Create the `.env` file
+Create a `.env` file in the **project root** (next to `docker-compose.yml`):
+
+```env
+OPENAI_API_KEY=sk-...your-openai-key...
+SERPER_API_KEY=...your-serper-key...
 ```
 
-### 3. Start Agent Service (Python)
+### 3. Start the Application
 ```bash
-cd agent-service
-cp .env.example .env
-# Fill in OPENAI_API_KEY and SERPER_API_KEY in .env
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+docker compose up --build
 ```
 
-### 4. Start Backend (Quarkus)
+> **First run takes 3–5 minutes** — Docker downloads base images and installs all dependencies (including Python AI packages).
+
+### 4. Open the App
+Once all containers are running, open your browser:
+
+| URL | Service |
+|---|---|
+| **http://localhost:5173** | 🖥️ Angular Frontend (main app) |
+| http://localhost:8081/q/health | ☕ Backend health check |
+| http://localhost:8001/docs | 🤖 Agent Service API docs |
+
+### 5. Verify All Containers Are Running
 ```bash
-cd backend
-./mvnw quarkus:dev
-# Flyway migrations run automatically on startup
-# Backend available at http://localhost:8080
+docker compose ps
 ```
 
-### 5. Start Frontend (React)
-```bash
-cd frontend
-npm install
-npm run dev
-# Frontend available at http://localhost:5173
+You should see **4 containers** all with `Up` status:
+
+```
+share-market-postgres   Up (healthy)
+share-market-backend    Up
+share-market-agent      Up
+share-market-frontend   Up
 ```
 
-### 6. Or run everything with Docker Compose
+### 6. Stop the Application
 ```bash
-docker-compose up --build
+docker compose down
 ```
+
+To also delete the database (full reset):
+```bash
+docker compose down -v
+```
+
+---
+
+## 🔄 Running Again After Setup
+
+Once set up, starting the app is just:
+```bash
+cd share-market
+docker compose up
+```
+
+No need to rebuild unless you change the source code. Use `--build` only when code changes have been made.
+
+---
+
+## ❓ Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Port `8081` already in use | Stop the other app or change the port in `docker-compose.yml` |
+| `agent-service` stuck in `Created` | Run `docker compose logs agent-service` to check for errors |
+| Postgres auth error | Run `docker compose down -v` to wipe the stale volume, then restart |
+| `.env` variables not picked up | Make sure `.env` is in the **root** folder next to `docker-compose.yml` |
 
 ---
 
@@ -382,9 +442,9 @@ agent.service.url=http://localhost:8000
 | Service | Port | Description |
 |---|---|---|
 | `postgres` | 5432 | PostgreSQL database |
-| `backend` | 8080 | Quarkus REST API |
-| `agent-service` | 8000 | Python FastAPI + CrewAI |
-| `frontend` | 5173 | React Vite dev server |
+| `backend` | **8081** (host) → 8080 (container) | Quarkus REST API |
+| `agent-service` | **8001** (host) → 8000 (container) | Python FastAPI + CrewAI |
+| `frontend` | 5173 | Angular app served via Nginx |
 
 ---
 
