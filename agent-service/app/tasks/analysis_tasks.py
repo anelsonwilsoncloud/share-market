@@ -1,5 +1,4 @@
-from crewai import Task
-from crewai import Agent
+from crewai import Task, Agent
 from typing import Dict, List, Optional
 
 
@@ -20,7 +19,8 @@ def create_research_task(agent: Agent, tickers: List[str], action: str) -> Task:
         ),
         expected_output=(
             "A structured report with a section per ticker covering: "
-            "recent news summary, analyst consensus with INR price targets, sentiment score, and macro factors."
+            "recent news summary, analyst consensus (with INR price target), "
+            "sentiment score, and macro factors."
         ),
         agent=agent,
     )
@@ -30,13 +30,12 @@ def create_technical_task(agent: Agent, tickers: List[str], action: str) -> Task
     ticker_list = ", ".join(tickers)
     return Task(
         description=(
-            f"Perform technical analysis for the following Indian stocks (NSE/BSE) "
+            f"Perform technical analysis for the following NSE/BSE-listed stocks "
             f"(context: user is considering {action}): {ticker_list}.\n\n"
-            "IMPORTANT: These are Indian stocks. All prices, support/resistance levels, and price targets "
-            "must be expressed in Indian Rupees (INR / ₹). Do NOT use USD ($).\n\n"
+            "IMPORTANT: All price levels must be in Indian Rupees (INR / ₹).\n\n"
             "For EACH ticker, search for and analyse:\n"
             "1. Current price trend (uptrend / downtrend / sideways)\n"
-            "2. RSI (14-day) — is it overbought (>70), oversold (<30), or neutral?\n"
+            "2. RSI (14-day) — overbought (>70), oversold (<30), or neutral?\n"
             "3. MACD signal — bullish or bearish crossover recently?\n"
             "4. 50-day and 200-day moving averages — is price above or below?\n"
             "5. Key support and resistance levels (in ₹)\n"
@@ -45,7 +44,8 @@ def create_technical_task(agent: Agent, tickers: List[str], action: str) -> Task
         ),
         expected_output=(
             "A structured technical analysis report per ticker covering: "
-            "trend direction, RSI, MACD, moving averages, key INR price levels, and technical bias (bullish/bearish)."
+            "trend direction, RSI, MACD, moving averages, key price levels in ₹, "
+            "and technical bias (bullish/bearish)."
         ),
         agent=agent,
     )
@@ -55,10 +55,9 @@ def create_fundamental_task(agent: Agent, tickers: List[str], action: str) -> Ta
     ticker_list = ", ".join(tickers)
     return Task(
         description=(
-            f"Perform fundamental analysis for the following Indian stocks (NSE/BSE) "
+            f"Perform fundamental analysis for the following NSE/BSE-listed stocks "
             f"(context: user is considering {action}): {ticker_list}.\n\n"
-            "IMPORTANT: These are Indian stocks listed on NSE or BSE. All prices, earnings figures, "
-            "and valuations must be expressed in Indian Rupees (INR / ₹). Do NOT use USD ($).\n\n"
+            "IMPORTANT: All monetary values must be in Indian Rupees (INR / ₹).\n\n"
             "For EACH ticker, search for and analyse:\n"
             "1. P/E ratio (trailing and forward) vs sector average\n"
             "2. EPS growth rate (YoY and QoQ)\n"
@@ -72,7 +71,8 @@ def create_fundamental_task(agent: Agent, tickers: List[str], action: str) -> Ta
         ),
         expected_output=(
             "A structured fundamental analysis report per ticker covering: "
-            "key financial ratios, growth metrics, balance sheet health, and overall valuation verdict."
+            "key financial ratios, growth metrics, balance sheet health, "
+            "and overall valuation verdict."
         ),
         agent=agent,
     )
@@ -86,12 +86,9 @@ def create_decision_task(
 ) -> Task:
     ticker_list = ", ".join(tickers)
 
-    # Inject live prices fetched from Yahoo Finance so the LLM uses exact real-world values
     price_block = ""
     if current_prices:
-        lines = "\n".join(
-            f"  - {sym}: ₹{price}" for sym, price in current_prices.items()
-        )
+        lines = "\n".join(f"  - {sym}: ₹{price}" for sym, price in current_prices.items())
         price_block = (
             "\n\nLIVE MARKET PRICES (fetched in real-time — you MUST use these exact values "
             "for current_price in the JSON output, do NOT substitute your own estimate):\n"
@@ -100,20 +97,19 @@ def create_decision_task(
 
     return Task(
         description=(
-            f"The user wants to {action} the following Indian stocks (listed on NSE/BSE): {ticker_list}.\n\n"
-            "You have received comprehensive market research, technical analysis, and fundamental analysis "
-            "reports from your team for each ticker. Now synthesise all that information into a final "
-            "investment decision for EACH ticker.\n\n"
-            "CRITICAL: These are Indian stocks. ALL prices MUST be in Indian Rupees (₹ / INR). "
-            "Do NOT use USD ($) under any circumstances."
+            f"The user wants to {action} the following NSE/BSE-listed Indian stocks: {ticker_list}.\n\n"
+            "IMPORTANT: All prices must be in Indian Rupees (INR / ₹). Do NOT use USD ($).\n"
             + price_block +
-            "\nYour output MUST be a valid JSON array with one object per ticker in this exact format:\n"
+            "\nYou have received comprehensive market research, technical analysis, and fundamental "
+            "analysis reports from your team for each ticker. Synthesise all that information into "
+            "a final investment decision for EACH ticker.\n\n"
+            "Your output MUST be a valid JSON array with one object per ticker in this exact format:\n"
             "[\n"
             "  {\n"
             '    "symbol": "RELIANCE",\n'
             '    "recommendation": "BUY",\n'
-            '    "confidence_score": 85.5,\n'
-            '    "rationale": "Strong earnings beat, bullish RSI breakout, undervalued vs peers...",\n'
+            '    "confidence_score": 82.5,\n'
+            '    "rationale": "Strong Q4 earnings beat, bullish RSI breakout, undervalued vs peers...",\n'
             '    "current_price": "₹2850.00",\n'
             '    "target_price": "₹3200.00",\n'
             '    "risk_level": "LOW"\n'
@@ -124,14 +120,13 @@ def create_decision_task(
             "- confidence_score: number between 0 and 100\n"
             "- risk_level: must be exactly LOW, MEDIUM, or HIGH\n"
             "- rationale: 2-4 sentences summarising the key reasons\n"
-            "- current_price: MUST use the live price provided above (in ₹)\n"
-            "- target_price: your 12-month forecast in ₹\n"
+            "- current_price: use the LIVE MARKET PRICE provided above, prefixed with ₹\n"
             "- Return ONLY the JSON array, no extra text."
         ),
         expected_output=(
             "A valid JSON array of recommendation objects — one per ticker — "
             "with fields: symbol, recommendation, confidence_score, rationale, "
-            "current_price (in INR ₹), target_price (in INR ₹), risk_level."
+            "current_price (in ₹), target_price (in ₹), risk_level."
         ),
         agent=agent,
     )

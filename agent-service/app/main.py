@@ -1,3 +1,22 @@
+# ── SSL / corporate-proxy bypass (MUST be before any network-related imports) ─
+import os, ssl
+ssl._create_default_https_context = ssl._create_unverified_context
+os.environ["CURL_CA_BUNDLE"]     = ""
+os.environ["REQUESTS_CA_BUNDLE"] = ""
+os.environ["SSL_CERT_FILE"]      = ""
+os.environ["PYTHONHTTPSVERIFY"]  = "0"
+
+import httpx
+import litellm
+
+litellm.ssl_verify = False
+# Do NOT follow redirects: Zscaler returns 307 to a block page; following it
+# gives litellm raw HTML instead of an OpenAI object → 'str has no model_dump'.
+# A clean 307/APIError is caught by the fallback in analysis_crew.py.
+litellm.client_session  = httpx.Client(verify=False,  follow_redirects=False)
+litellm.aclient_session = httpx.AsyncClient(verify=False, follow_redirects=False)
+# ─────────────────────────────────────────────────────────────────────────────
+
 import logging
 import ssl
 import os
@@ -54,4 +73,3 @@ app.include_router(analysis_router)
 @app.get("/health")
 def health():
     return {"status": "UP"}
-

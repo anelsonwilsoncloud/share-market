@@ -25,6 +25,10 @@ services:
       context: ./agent-service
       dockerfile: Dockerfile
     container_name: share-market-agent
+    # Mount source code so changes take effect on restart (no image rebuild needed)
+    volumes:
+      - ./agent-service/app:/app/app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     ports:
       - "8001:8000"
     environment:
